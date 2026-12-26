@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Scanner | QR Attendance</title>
 <script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top,#14532d,#020617 60%);color:white;min-height:100vh;padding:25px 20px}
@@ -38,6 +40,18 @@ a{color:#38bdf8;text-decoration:none}
 </div>
 
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD71D62u18a1r6GKWbI3TC2UJOIAgeqfHU",
+  authDomain: "smart-attendance-c8516.firebaseapp.com",
+  projectId: "smart-attendance-c8516",
+  storageBucket: "smart-attendance-c8516.firebasestorage.app",
+  messagingSenderId: "445738076729",
+  appId: "1:445738076729:web:52d0554df19fa138275be8",
+  measurementId: "G-HWD48Q8DCY"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
 let scanner;
 function startScan(){
   const name=document.getElementById('name').value.trim();
@@ -57,20 +71,41 @@ function startScan(){
     document.getElementById('result').innerHTML='❌ Camera could not open.<br><small>Please allow camera permission in your browser.</small>';
   });
 }
-function saveAttendance(name,roll,qrText){
+
+async function saveAttendance(name,roll,qrText){
   let subject='Class';
   if(qrText.startsWith('QR-ATTENDANCE:')){
     subject=qrText.split(':')[1];
   }
-  let data=JSON.parse(localStorage.getItem('attendance')||'[]');
-  const already=data.find(s=>s.roll===roll && s.subject===subject);
-  if(already){
-    document.getElementById('result').innerHTML='⚠️ '+name+', your attendance is already marked.';
-    return;
+  const today=new Date().toISOString().slice(0,10);
+  document.getElementById('result').innerHTML='⏳ Saving attendance...';
+
+  try{
+    const check=await db.collection('attendance')
+      .where('roll','==',roll)
+      .where('subject','==',subject)
+      .where('date','==',today)
+      .get();
+
+    if(!check.empty){
+      document.getElementById('result').innerHTML='⚠️ '+name+', your attendance is already marked.';
+      return;
+    }
+
+    await db.collection('attendance').add({
+      name:name,
+      roll:roll,
+      subject:subject,
+      date:today,
+      time:new Date().toLocaleString(),
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    document.getElementById('result').innerHTML='✅ Attendance Marked Successfully!<br>'+name+' ('+roll+')<br><small>'+subject+'</small>';
+  }catch(error){
+    document.getElementById('result').innerHTML='❌ Attendance save nahi hui.<br><small>Internet check karke dobara try karo.</small>';
+    console.log(error);
   }
-  data.push({name:name,roll:roll,subject:subject,time:new Date().toLocaleString()});
-  localStorage.setItem('attendance',JSON.stringify(data));
-  document.getElementById('result').innerHTML='✅ Attendance Marked Successfully!<br>'+name+' ('+roll+')<br><small>'+subject+'</small>';
 }
 </script>
 </body>
