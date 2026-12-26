@@ -1,1 +1,83 @@
-hi
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard | QR Attendance</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top,#1e3a8a,#020617 60%);color:white;min-height:100vh;padding:20px}
+.box{max-width:700px;margin:auto;text-align:center}
+.logo{width:80px;height:80px;margin:10px auto 15px;background:linear-gradient(135deg,#22c55e,#38bdf8);border-radius:22px;display:flex;justify-content:center;align-items:center;font-size:42px}
+h1{font-size:34px} h1 span{color:#38bdf8}
+p{color:#94a3b8;margin:10px 0 22px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:24px;margin:16px 0}
+input{width:100%;padding:15px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:white;font-size:16px;margin-bottom:14px;text-align:center}
+button{border:0;cursor:pointer;font-weight:bold;padding:14px 22px;border-radius:999px;color:white;background:linear-gradient(90deg,#38bdf8,#2563eb);margin:5px}
+.green{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.red{background:linear-gradient(90deg,#ef4444,#dc2626)}
+#qrcode{background:white;padding:16px;border-radius:16px;width:fit-content;margin:20px auto;display:none}
+#qrcode img{margin:auto}
+.student{background:#0f172a;border:1px solid #334155;padding:14px;border-radius:12px;margin:10px 0;text-align:left}
+.student small{color:#94a3b8}
+a{color:#38bdf8;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="logo">▦</div>
+<h1>Teacher <span>Dashboard</span></h1>
+<p>Subject ka naam likho aur QR code banao</p>
+
+<div class="card">
+<input id="subject" placeholder="Subject likho, jaise: Computer Science">
+<button onclick="makeQR()">QR Code Banao</button>
+<div id="qrcode"></div>
+<p id="msg"></p>
+</div>
+
+<div class="card">
+<h2>📋 Attendance List</h2>
+<p id="count">Total: 0 students</p>
+<div id="list"></div>
+<button class="green" onclick="downloadCSV()">CSV Download</button>
+<button class="red" onclick="clearData()">List Saaf Karo</button>
+</div>
+
+<a href="index.html">← Home par wapas jao</a>
+</div>
+
+<script>
+function makeQR(){
+  const subject=document.getElementById('subject').value.trim();
+  if(!subject){alert('Pehle subject ka naam likho');return;}
+  const data='QR-ATTENDANCE:'+subject+':'+new Date().toLocaleDateString();
+  localStorage.setItem('currentSubject',subject);
+  const qrBox=document.getElementById('qrcode');
+  qrBox.innerHTML=''; qrBox.style.display='block';
+  new QRCode(qrBox,{text:data,width:220,height:220});
+  document.getElementById('msg').innerText='✅ '+subject+' ka QR ban gaya. Students ko scan karwao.';
+}
+function showList(){
+  const data=JSON.parse(localStorage.getItem('attendance')||'[]');
+  document.getElementById('count').innerText='Total: '+data.length+' students';
+  document.getElementById('list').innerHTML=data.length?data.map((s,i)=>
+  `<div class="student"><b>${i+1}. ${s.name}</b> (${s.roll})<br><small>${s.subject} • ${s.time}</small></div>`).join('')
+  :'<p>Abhi kisi ki attendance nahi lagi</p>';
+}
+function downloadCSV(){
+  const data=JSON.parse(localStorage.getItem('attendance')||'[]');
+  if(!data.length){alert('List khali hai');return;}
+  let csv='Name,Roll,Subject,Time\n'+data.map(s=>`${s.name},${s.roll},${s.subject},${s.time}`).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='attendance.csv'; a.click();
+}
+function clearData(){
+  if(confirm('Poori list saaf kar du?')){localStorage.removeItem('attendance');showList();}
+}
+showList();
+</script>
+</body>
+</html>
