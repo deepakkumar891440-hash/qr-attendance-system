@@ -1,1 +1,52 @@
-hello
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Attendance System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top,#1e3a8a,#020617 60%);color:white;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.box{width:100%;max-width:700px;text-align:center}
+.logo{width:110px;height:110px;margin:0 auto 20px;background:linear-gradient(135deg,#22c55e,#38bdf8);border-radius:28px;display:flex;justify-content:center;align-items:center;font-size:58px;box-shadow:0 20px 40px rgba(56,189,248,.35);animation:float 2.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+h1{font-size:42px;line-height:1.1}
+h1 span{background:linear-gradient(90deg,#22c55e,#38bdf8);-webkit-background-clip:text;color:transparent}
+.sub{color:#cbd5e1;margin:15px 0 30px;line-height:1.6}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:550px){.cards{grid-template-columns:1fr}h1{font-size:34px}}
+.card{text-decoration:none;color:white;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);padding:28px 20px;border-radius:20px;transition:.25s}
+.card:hover{transform:translateY(-6px);border-color:#38bdf8}
+.icon{font-size:46px;margin-bottom:12px}
+.card p{color:#94a3b8;font-size:14px;line-height:1.5;margin:10px 0 18px}
+.btn{display:inline-block;background:linear-gradient(90deg,#38bdf8,#2563eb);color:white;font-weight:bold;padding:12px 20px;border-radius:999px}
+.green{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.footer{margin-top:28px;color:#64748b;font-size:13px}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="logo">▦</div>
+<h1>QR <span>Attendance</span><br>System</h1>
+<p class="sub">Smart attendance in seconds.<br>Teacher QR banaye, student scan kare, attendance done.</p>
+
+<div class="cards">
+<a class="card" href="admin.html">
+<div class="icon">👨‍🏫</div>
+<h2>Teacher</h2>
+<p>QR code generate karo, live attendance dekho aur report download karo.</p>
+<span class="btn">Open Dashboard →</span>
+</a>
+
+<a class="card" href="scan.html">
+<div class="icon">🎓</div>
+<h2>Student</h2>
+<p>Naam aur roll number bharo, camera se QR scan karke attendance lagao.</p>
+<span class="btn green">Open Scanner →</span>
+</a>
+</div>
+
+<p class="footer">Made with HTML • CSS • JavaScript</p>
+</div>
+</body>
+</html>
