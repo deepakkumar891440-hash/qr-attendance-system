@@ -7,7 +7,7 @@
 <script src="https://unpkg.com/html5-qrcode"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top,#14532d,#020617 60%);color:white;min-height:100vh;padding:20px}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top,#14532d,#020617 60%);color:white;min-height:100vh;padding:25px 20px}
 .box{max-width:650px;margin:auto;text-align:center}
 .logo{width:80px;height:80px;margin:10px auto 15px;background:linear-gradient(135deg,#22c55e,#38bdf8);border-radius:22px;display:flex;justify-content:center;align-items:center;font-size:42px}
 h1{font-size:34px} h1 span{color:#22c55e}
@@ -24,17 +24,17 @@ a{color:#38bdf8;text-decoration:none}
 <div class="box">
 <div class="logo">▦</div>
 <h1>Student <span>Scanner</span></h1>
-<p>Pehle apna naam aur roll number bharo,<br>fir teacher ke QR code ko scan karo.</p>
+<p>Enter your name and roll number,<br>then scan the teacher's QR code.</p>
 
 <div class="card">
-<input id="name" placeholder="Apna pura naam likho">
-<input id="roll" placeholder="Roll number likho, jaise: 101">
-<button onclick="startScan()">📷 Camera Kholo aur Scan Karo</button>
+<input id="name" placeholder="Enter your full name">
+<input id="roll" placeholder="Enter roll number, e.g. 101">
+<button onclick="startScan()">📷 Open Camera & Scan</button>
 <div id="reader"></div>
 <div id="result"></div>
 </div>
 
-<a href="index.html">← Home par wapas jao</a>
+<a href="index.html">← Back to Home</a>
 </div>
 
 <script>
@@ -42,7 +42,7 @@ let scanner;
 function startScan(){
   const name=document.getElementById('name').value.trim();
   const roll=document.getElementById('roll').value.trim();
-  if(!name||!roll){alert('Pehle naam aur roll number bharo');return;}
+  if(!name||!roll){alert('Please enter your name and roll number');return;}
 
   scanner=new Html5Qrcode("reader");
   scanner.start(
@@ -54,7 +54,7 @@ function startScan(){
     },
     function(error){}
   ).catch(function(){
-    document.getElementById('result').innerHTML='❌ Camera nahi khula.<br><small>Browser me camera ki permission do.</small>';
+    document.getElementById('result').innerHTML='❌ Camera could not open.<br><small>Please allow camera permission in your browser.</small>';
   });
 }
 function saveAttendance(name,roll,qrText){
@@ -65,12 +65,12 @@ function saveAttendance(name,roll,qrText){
   let data=JSON.parse(localStorage.getItem('attendance')||'[]');
   const already=data.find(s=>s.roll===roll && s.subject===subject);
   if(already){
-    document.getElementById('result').innerHTML='⚠️ '+name+', tumhari attendance pehle se lagi hai.';
+    document.getElementById('result').innerHTML='⚠️ '+name+', your attendance is already marked.';
     return;
   }
   data.push({name:name,roll:roll,subject:subject,time:new Date().toLocaleString()});
   localStorage.setItem('attendance',JSON.stringify(data));
-  document.getElementById('result').innerHTML='✅ Attendance Lag Gayi!<br>'+name+' ('+roll+')<br><small>'+subject+'</small>';
+  document.getElementById('result').innerHTML='✅ Attendance Marked Successfully!<br>'+name+' ('+roll+')<br><small>'+subject+'</small>';
 }
 </script>
 </body>
