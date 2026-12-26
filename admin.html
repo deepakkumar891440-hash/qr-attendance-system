@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Teacher Dashboard | QR Attendance</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top,#1e3a8a,#020617 60%);color:white;min-height:100vh;padding:25px 20px}
@@ -40,7 +42,7 @@ a{color:#38bdf8;text-decoration:none}
 <div class="card">
 <h2>📋 Attendance List</h2>
 <p id="count">Total: 0 students</p>
-<div id="list"></div>
+<div id="list"><p>Loading...</p></div>
 <button class="green" onclick="downloadCSV()">Download CSV</button>
 <button class="red" onclick="clearData()">Clear List</button>
 </div>
@@ -49,35 +51,66 @@ a{color:#38bdf8;text-decoration:none}
 </div>
 
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD71D62u18a1r6GKWbI3TC2UJOIAgeqfHU",
+  authDomain: "smart-attendance-c8516.firebaseapp.com",
+  projectId: "smart-attendance-c8516",
+  storageBucket: "smart-attendance-c8516.firebasestorage.app",
+  messagingSenderId: "445738076729",
+  appId: "1:445738076729:web:52d0554df19fa138275be8",
+  measurementId: "G-HWD48Q8DCY"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let allData = [];
+
 function makeQR(){
   const subject=document.getElementById('subject').value.trim();
   if(!subject){alert('Please enter the subject name');return;}
   const data='QR-ATTENDANCE:'+subject+':'+new Date().toLocaleDateString();
-  localStorage.setItem('currentSubject',subject);
   const qrBox=document.getElementById('qrcode');
   qrBox.innerHTML=''; qrBox.style.display='block';
   new QRCode(qrBox,{text:data,width:220,height:220});
   document.getElementById('msg').innerText='✅ QR code generated for '+subject+'. Ask students to scan it.';
 }
+
 function showList(){
-  const data=JSON.parse(localStorage.getItem('attendance')||'[]');
-  document.getElementById('count').innerText='Total: '+data.length+' students';
-  document.getElementById('list').innerHTML=data.length?data.map((s,i)=>
+  document.getElementById('count').innerText='Total: '+allData.length+' students';
+  document.getElementById('list').innerHTML=allData.length?allData.map((s,i)=>
   `<div class="student"><b>${i+1}. ${s.name}</b> (${s.roll})<br><small>${s.subject} • ${s.time}</small></div>`).join('')
   :'<p>No attendance marked yet</p>';
 }
+
+db.collection('attendance').orderBy('createdAt','asc')
+  .onSnapshot(function(snapshot){
+    allData = snapshot.docs.map(function(doc){
+      return {id:doc.id, ...doc.data()};
+    });
+    showList();
+  }, function(error){
+    document.getElementById('list').innerHTML='<p>❌ List load nahi hui. Internet check karo.</p>';
+    console.log(error);
+  });
+
 function downloadCSV(){
-  const data=JSON.parse(localStorage.getItem('attendance')||'[]');
-  if(!data.length){alert('The list is empty');return;}
-  let csv='Name,Roll,Subject,Time\n'+data.map(s=>`${s.name},${s.roll},${s.subject},${s.time}`).join('\n');
+  if(!allData.length){alert('The list is empty');return;}
+  let csv='Name,Roll,Subject,Date,Time\n'+allData.map(s=>`"${s.name}","${s.roll}","${s.subject}","${s.date||''}","${s.time}"`).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='attendance.csv'; a.click();
 }
-function clearData(){
-  if(confirm('Clear the full attendance list?')){localStorage.removeItem('attendance');showList();}
+
+async function clearData(){
+  if(!allData.length){alert('The list is already empty');return;}
+  if(confirm('Clear the full attendance list?')){
+    const batch=db.batch();
+    allData.forEach(function(s){
+      batch.delete(db.collection('attendance').doc(s.id));
+    });
+    await batch.commit();
+  }
 }
-showList();
 </script>
 </body>
 </html>
