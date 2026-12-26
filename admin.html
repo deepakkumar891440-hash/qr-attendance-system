@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top,#1e3a8a,#020617 60%);color:white;min-height:100vh;padding:20px}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at top,#1e3a8a,#020617 60%);color:white;min-height:100vh;padding:25px 20px}
 .box{max-width:700px;margin:auto;text-align:center}
 .logo{width:80px;height:80px;margin:10px auto 15px;background:linear-gradient(135deg,#22c55e,#38bdf8);border-radius:22px;display:flex;justify-content:center;align-items:center;font-size:42px}
 h1{font-size:34px} h1 span{color:#38bdf8}
@@ -28,11 +28,11 @@ a{color:#38bdf8;text-decoration:none}
 <div class="box">
 <div class="logo">▦</div>
 <h1>Teacher <span>Dashboard</span></h1>
-<p>Subject ka naam likho aur QR code banao</p>
+<p>Enter the subject name and generate a QR code</p>
 
 <div class="card">
-<input id="subject" placeholder="Subject likho, jaise: Computer Science">
-<button onclick="makeQR()">QR Code Banao</button>
+<input id="subject" placeholder="Enter subject, e.g. Computer Science">
+<button onclick="makeQR()">Generate QR Code</button>
 <div id="qrcode"></div>
 <p id="msg"></p>
 </div>
@@ -41,41 +41,41 @@ a{color:#38bdf8;text-decoration:none}
 <h2>📋 Attendance List</h2>
 <p id="count">Total: 0 students</p>
 <div id="list"></div>
-<button class="green" onclick="downloadCSV()">CSV Download</button>
-<button class="red" onclick="clearData()">List Saaf Karo</button>
+<button class="green" onclick="downloadCSV()">Download CSV</button>
+<button class="red" onclick="clearData()">Clear List</button>
 </div>
 
-<a href="index.html">← Home par wapas jao</a>
+<a href="index.html">← Back to Home</a>
 </div>
 
 <script>
 function makeQR(){
   const subject=document.getElementById('subject').value.trim();
-  if(!subject){alert('Pehle subject ka naam likho');return;}
+  if(!subject){alert('Please enter the subject name');return;}
   const data='QR-ATTENDANCE:'+subject+':'+new Date().toLocaleDateString();
   localStorage.setItem('currentSubject',subject);
   const qrBox=document.getElementById('qrcode');
   qrBox.innerHTML=''; qrBox.style.display='block';
   new QRCode(qrBox,{text:data,width:220,height:220});
-  document.getElementById('msg').innerText='✅ '+subject+' ka QR ban gaya. Students ko scan karwao.';
+  document.getElementById('msg').innerText='✅ QR code generated for '+subject+'. Ask students to scan it.';
 }
 function showList(){
   const data=JSON.parse(localStorage.getItem('attendance')||'[]');
   document.getElementById('count').innerText='Total: '+data.length+' students';
   document.getElementById('list').innerHTML=data.length?data.map((s,i)=>
   `<div class="student"><b>${i+1}. ${s.name}</b> (${s.roll})<br><small>${s.subject} • ${s.time}</small></div>`).join('')
-  :'<p>Abhi kisi ki attendance nahi lagi</p>';
+  :'<p>No attendance marked yet</p>';
 }
 function downloadCSV(){
   const data=JSON.parse(localStorage.getItem('attendance')||'[]');
-  if(!data.length){alert('List khali hai');return;}
+  if(!data.length){alert('The list is empty');return;}
   let csv='Name,Roll,Subject,Time\n'+data.map(s=>`${s.name},${s.roll},${s.subject},${s.time}`).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='attendance.csv'; a.click();
 }
 function clearData(){
-  if(confirm('Poori list saaf kar du?')){localStorage.removeItem('attendance');showList();}
+  if(confirm('Clear the full attendance list?')){localStorage.removeItem('attendance');showList();}
 }
 showList();
 </script>
